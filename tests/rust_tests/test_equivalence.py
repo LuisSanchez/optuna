@@ -54,3 +54,18 @@ def test_nondomination_rank_rust_matches_python(n_obj: int) -> None:
     py_p = _with_python(mo._fast_non_domination_rank, loss, penalty=penalty, n_below=10)
     rust_p = mo._fast_non_domination_rank(loss, penalty=penalty, n_below=10)
     np.testing.assert_array_equal(py_p, rust_p)
+
+
+from optuna._hypervolume import wfg as wfg_mod
+
+
+@pytest.mark.parametrize("n_obj", [2, 3, 4])
+def test_hypervolume_rust_matches_python(n_obj: int) -> None:
+    if not _rust_dispatch.has_compute_hypervolume():
+        pytest.skip("Rust extension not built")
+    rng = np.random.default_rng(200 + n_obj)
+    loss = rng.random((15, n_obj))
+    ref = np.ones(n_obj) * 1.1
+    py = _with_python(wfg_mod.compute_hypervolume, loss, ref, False)
+    rust = wfg_mod.compute_hypervolume(loss, ref, False)
+    assert py == pytest.approx(rust, rel=1e-12, abs=1e-12)
