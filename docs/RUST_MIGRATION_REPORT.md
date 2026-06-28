@@ -29,7 +29,16 @@
 | [LUI-39](https://linear.app/luis-sanchez/issue/LUI-39) | Terminator error kernel | `rust/lui-39-error` |
 | [LUI-35](https://linear.app/luis-sanchez/issue/LUI-35) | This report | `rust/lui-35-report` |
 
-PRs are stacked on the fork `LuisSanchez/optuna` (not pushed to upstream `optuna/optuna` by default).
+PRs are stacked on the fork `LuisSanchez/optuna` (not pushed to upstream `optuna/optuna` by default):
+
+| Order | PR | Issue |
+|------:|----|-------|
+| 1 | https://github.com/LuisSanchez/optuna/pull/4 | LUI-34 bootstrap |
+| 2 | https://github.com/LuisSanchez/optuna/pull/2 | LUI-36 Pareto |
+| 3 | https://github.com/LuisSanchez/optuna/pull/6 | LUI-37 non-domination ranking |
+| 4 | https://github.com/LuisSanchez/optuna/pull/5 | LUI-38 hypervolume |
+| 5 | https://github.com/LuisSanchez/optuna/pull/1 | LUI-39 error kernel |
+| 6 | https://github.com/LuisSanchez/optuna/pull/3 | LUI-35 report |
 
 ## 3. Files changed and why
 
