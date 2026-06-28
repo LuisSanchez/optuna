@@ -1,0 +1,40 @@
+from __future__ import annotations
+
+import os
+from typing import Callable
+
+import numpy as np
+import pytest
+
+from optuna import _rust_dispatch
+from optuna.study import _multi_objective as mo
+
+
+def _with_python(fn: Callable, *args, **kwargs):
+    old = os.environ.get("OPTUNA_FORCE_PYTHON")
+    os.environ["OPTUNA_FORCE_PYTHON"] = "1"
+    _rust_dispatch.reload_dispatch()
+    try:
+        return fn(*args, **kwargs)
+    finally:
+        if old is None:
+            os.environ.pop("OPTUNA_FORCE_PYTHON", None)
+        else:
+            os.environ["OPTUNA_FORCE_PYTHON"] = old
+        _rust_dispatch.reload_dispatch()
+
+
+@pytest.mark.parametrize("n_obj", [1, 2, 3, 4])
+def test_pareto_front_rust_matches_python(n_obj: int) -> None:
+    if not _rust_dispatch.has_is_pareto_front():
+        pytest.skip("Rust extension not built")
+    rng = np.random.default_rng(n_obj + 7)
+    loss = rng.random((50, n_obj))
+    loss = np.vstack([loss, loss[:5]])
+    py = _with_python(mo._is_pareto_front, loss, False)
+    rust = mo._is_pareto_front(loss, False)
+    np.testing.assert_array_equal(py, rust)
+    unique = np.unique(loss, axis=0)
+    py_u = _with_python(mo._is_pareto_front, unique, True)
+    rust_u = mo._is_pareto_front(unique, True)
+    np.testing.assert_array_equal(py_u, rust_u)
