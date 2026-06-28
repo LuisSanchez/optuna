@@ -38,3 +38,19 @@ def test_pareto_front_rust_matches_python(n_obj: int) -> None:
     py_u = _with_python(mo._is_pareto_front, unique, True)
     rust_u = mo._is_pareto_front(unique, True)
     np.testing.assert_array_equal(py_u, rust_u)
+
+
+@pytest.mark.parametrize("n_obj", [1, 2, 3, 4])
+def test_nondomination_rank_rust_matches_python(n_obj: int) -> None:
+    if not _rust_dispatch.has_fast_non_domination_rank():
+        pytest.skip("Rust extension not built")
+    rng = np.random.default_rng(100 + n_obj)
+    loss = rng.random((30, n_obj))
+    py = _with_python(mo._fast_non_domination_rank, loss, penalty=None, n_below=None)
+    rust = mo._fast_non_domination_rank(loss, penalty=None, n_below=None)
+    np.testing.assert_array_equal(py, rust)
+    penalty = rng.normal(size=30)
+    penalty[::5] = np.nan
+    py_p = _with_python(mo._fast_non_domination_rank, loss, penalty=penalty, n_below=10)
+    rust_p = mo._fast_non_domination_rank(loss, penalty=penalty, n_below=10)
+    np.testing.assert_array_equal(py_p, rust_p)
