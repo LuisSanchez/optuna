@@ -1,0 +1,15 @@
+[build-system]
+requires = ["maturin>=1.4,<2.0"]
+build-backend = "maturin"
+
+[project]
+name = "optuna-rust"
+version = "0.1.0"
+requires-python = ">=3.9"
+description = "Optional Rust acceleration for Optuna kernels"
+license = { text = "MIT" }
+
+[tool.maturin]
+module-name = "optuna._optuna_rust"
+python-source = "../../"
+features = ["pyo3/extension-module"]
