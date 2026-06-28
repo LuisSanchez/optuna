@@ -88,11 +88,17 @@ class CrossValidationErrorEvaluator(BaseErrorEvaluator):
 
         k = len(cv_scores)
         assert k > 1, "Should be guaranteed by `report_cross_validation_scores`."
+
+        from optuna._rust_dispatch import call_rust
+        from optuna._rust_dispatch import has_cv_error_std
+
+        scores_arr = np.asarray(cv_scores, dtype=np.float64)
+        if has_cv_error_std():
+            return float(call_rust("cv_error_std", scores_arr))
+
         scale = 1 / k + 1 / (k - 1)
-
-        var = scale * np.var(cv_scores)
+        var = scale * np.var(scores_arr)
         std = np.sqrt(var)
-
         return float(std)
 
 
