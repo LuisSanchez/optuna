@@ -153,6 +153,14 @@ def compute_hypervolume(
     if loss_vals.size == 0:
         return 0.0
 
+    from optuna._rust_dispatch import call_rust
+    from optuna._rust_dispatch import has_compute_hypervolume
+
+    if has_compute_hypervolume():
+        loss_vals = np.asarray(loss_vals, dtype=np.float64)
+        reference_point = np.asarray(reference_point, dtype=np.float64)
+        return float(call_rust("compute_hypervolume", loss_vals, reference_point, assume_pareto))
+
     if not assume_pareto:
         unique_lexsorted_loss_vals = np.unique(loss_vals, axis=0)
         on_front = _is_pareto_front(unique_lexsorted_loss_vals, assume_unique_lexsorted=True)
