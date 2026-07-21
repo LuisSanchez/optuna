@@ -44,14 +44,14 @@ Re-auth Linear MCP in Grok settings, then create one issue per file under that p
 
 ## 3. PR stack (fork only — not upstream)
 
-| Order | Branch | Focus |
-|------:|--------|--------|
-| 1 | `rust/optuna-bootstrap` | Crate + dispatch + dispatch tests |
-| 2 | `rust/optuna-pareto` | Pareto front wire + equivalence |
-| 3 | `rust/optuna-nondom` | Non-domination ranking wire + equivalence |
-| 4 | `rust/optuna-hypervolume` | Hypervolume wire + equivalence |
-| 5 | `rust/optuna-error` | CV error std wire + equivalence |
-| 6 | `rust/optuna-report` | This report + Linear issue drafts |
+| Order | PR | Branch | Focus |
+|------:|---:|--------|--------|
+| 1 | [#9](https://github.com/LuisSanchez/optuna/pull/9) | `rust/optuna-bootstrap` | Crate + dispatch + dispatch tests |
+| 2 | [#12](https://github.com/LuisSanchez/optuna/pull/12) | `rust/optuna-pareto` | Pareto front wire + equivalence |
+| 3 | [#8](https://github.com/LuisSanchez/optuna/pull/8) | `rust/optuna-nondom` | Non-domination ranking wire + equivalence |
+| 4 | [#7](https://github.com/LuisSanchez/optuna/pull/7) | `rust/optuna-hypervolume` | Hypervolume wire + equivalence |
+| 5 | [#10](https://github.com/LuisSanchez/optuna/pull/10) | `rust/optuna-error` | CV error std wire + equivalence |
+| 6 | [#11](https://github.com/LuisSanchez/optuna/pull/11) | `rust/optuna-report` | This report + Linear issue drafts |
 
 PRs target **LuisSanchez/optuna** `master` (synced from upstream). No PRs opened against `optuna/optuna`.
 
