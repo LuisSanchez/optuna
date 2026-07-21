@@ -90,6 +90,16 @@ def _fast_non_domination_rank(
     n_below = n_below or len(loss_values)
     assert n_below > 0, "n_below must be a positive integer."
 
+    from optuna._rust_dispatch import call_rust
+    from optuna._rust_dispatch import has_fast_non_domination_rank
+
+    if has_fast_non_domination_rank() and len(loss_values) > 0:
+        loss_values = np.asarray(loss_values, dtype=np.float64)
+        pen = None if penalty is None else np.asarray(penalty, dtype=np.float64)
+        return np.asarray(
+            call_rust("fast_non_domination_rank", loss_values, pen, n_below), dtype=int
+        )
+
     if penalty is None:
         return _calculate_nondomination_rank(loss_values, n_below=n_below)
 
@@ -198,6 +208,15 @@ def _calculate_nondomination_rank(
 ) -> np.ndarray:
     if len(loss_values) == 0 or (n_below is not None and n_below <= 0):
         return np.zeros(len(loss_values), dtype=int)
+
+    from optuna._rust_dispatch import call_rust
+    from optuna._rust_dispatch import has_calculate_nondomination_rank
+
+    if has_calculate_nondomination_rank():
+        loss_values = np.asarray(loss_values, dtype=np.float64)
+        return np.asarray(
+            call_rust("calculate_nondomination_rank", loss_values, n_below), dtype=int
+        )
 
     (n_trials, n_objectives) = loss_values.shape
     if n_objectives == 1:
