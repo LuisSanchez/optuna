@@ -69,3 +69,14 @@ def test_hypervolume_rust_matches_python(n_obj: int) -> None:
     py = _with_python(wfg_mod.compute_hypervolume, loss, ref, False)
     rust = wfg_mod.compute_hypervolume(loss, ref, False)
     assert py == pytest.approx(rust, rel=1e-12, abs=1e-12)
+
+
+def test_cv_error_std_rust_matches_python() -> None:
+    if not _rust_dispatch.has_cv_error_std():
+        pytest.skip("Rust extension not built")
+    scores = np.array([0.1, 0.2, 0.15, 0.22, 0.18], dtype=float)
+    k = len(scores)
+    scale = 1 / k + 1 / (k - 1)
+    py = float(np.sqrt(scale * np.var(scores)))
+    rust = float(_rust_dispatch.call_rust("cv_error_std", scores))
+    assert py == pytest.approx(rust, rel=1e-12, abs=1e-12)
