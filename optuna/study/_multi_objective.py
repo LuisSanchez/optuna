@@ -173,6 +173,15 @@ def _is_pareto_front(loss_values: np.ndarray, assume_unique_lexsorted: bool) -> 
     # Duplicated Pareto solutions will be filtered out except for the earliest occurrences.
     # If assume_unique_lexsorted=True and loss_values[:, 0] is not sorted, then the result will be
     # incorrect.
+    from optuna._rust_dispatch import call_rust
+    from optuna._rust_dispatch import has_is_pareto_front
+
+    if has_is_pareto_front() and loss_values.size > 0:
+        loss_values = np.asarray(loss_values, dtype=np.float64)
+        return np.asarray(
+            call_rust("is_pareto_front", loss_values, assume_unique_lexsorted), dtype=bool
+        )
+
     if assume_unique_lexsorted:
         return _is_pareto_front_for_unique_sorted(loss_values)
 
