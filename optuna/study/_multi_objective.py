@@ -85,6 +85,17 @@ def _fast_non_domination_rank(
         top-``n_below`` solution, its rank will be guaranteed to be greater than the rank of
         the top-``n_below`` solution.
     """
+    if _rust_dispatch.has_fast_non_domination_rank():
+        pen = None if penalty is None else np.asarray(penalty, dtype=np.float64)
+        return np.asarray(
+            _rust_dispatch.call_rust(
+                "fast_non_domination_rank",
+                np.asarray(loss_values, dtype=np.float64),
+                pen,
+                n_below,
+            ),
+            dtype=int,
+        )
     if len(loss_values) == 0:
         return np.array([], dtype=int)
 
@@ -197,6 +208,15 @@ def _is_pareto_front(loss_values: np.ndarray, assume_unique_lexsorted: bool) -> 
 def _calculate_nondomination_rank(
     loss_values: np.ndarray, *, n_below: int | None = None
 ) -> np.ndarray:
+    if _rust_dispatch.has_calculate_nondomination_rank():
+        return np.asarray(
+            _rust_dispatch.call_rust(
+                "calculate_nondomination_rank",
+                np.asarray(loss_values, dtype=np.float64),
+                n_below,
+            ),
+            dtype=int,
+        )
     if len(loss_values) == 0 or (n_below is not None and n_below <= 0):
         return np.zeros(len(loss_values), dtype=int)
 
