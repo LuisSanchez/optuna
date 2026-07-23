@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 import numpy as np
 
 import optuna
+from optuna import _rust_dispatch
 from optuna.study._constrained_optimization import _get_feasible_trials
 from optuna.study._study_direction import StudyDirection
 from optuna.trial import TrialState
@@ -169,6 +170,15 @@ def _is_pareto_front_for_unique_sorted(unique_lexsorted_loss_values: np.ndarray)
 
 
 def _is_pareto_front(loss_values: np.ndarray, assume_unique_lexsorted: bool) -> np.ndarray:
+    if _rust_dispatch.has_is_pareto_front():
+        return np.asarray(
+            _rust_dispatch.call_rust(
+                "is_pareto_front",
+                np.asarray(loss_values, dtype=np.float64),
+                assume_unique_lexsorted,
+            ),
+            dtype=bool,
+        )
     # NOTE(nabenabe): If assume_unique_lexsorted=True, but loss_values is not a unique array,
     # Duplicated Pareto solutions will be filtered out except for the earliest occurrences.
     # If assume_unique_lexsorted=True and loss_values[:, 0] is not sorted, then the result will be
