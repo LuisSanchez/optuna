@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from optuna import _rust_dispatch
 from optuna.study._multi_objective import _is_pareto_front
 
 
@@ -140,6 +141,18 @@ def compute_hypervolume(
         The hypervolume of the given arguments.
 
     """
+
+    if _rust_dispatch.has_compute_hypervolume():
+        loss_f64 = np.asarray(loss_vals, dtype=np.float64)
+        ref_f64 = np.asarray(reference_point, dtype=np.float64).reshape(-1)
+        return float(
+            _rust_dispatch.call_rust(
+                "compute_hypervolume",
+                loss_f64,
+                ref_f64,
+                assume_pareto,
+            )
+        )
 
     if not np.all(loss_vals <= reference_point):
         raise ValueError(

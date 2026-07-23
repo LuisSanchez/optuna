@@ -84,3 +84,39 @@ def test_nondomination_rank_rust_matches_python(n_obj: int) -> None:
     py_p = _with_python(mo._fast_non_domination_rank, loss, penalty=penalty)
     rust_p = mo._fast_non_domination_rank(loss, penalty=penalty)
     np.testing.assert_array_equal(py_p, rust_p)
+
+
+from optuna._hypervolume import wfg as wfg_mod
+
+
+@pytest.mark.parametrize("n_obj", [2, 3, 4, 5])
+def test_hypervolume_rust_matches_python(n_obj: int) -> None:
+    if not _rust_dispatch.has_compute_hypervolume():
+        pytest.skip("Rust extension not built")
+    rng = np.random.default_rng(n_obj + 13)
+    loss = rng.random((25, n_obj))
+    ref = np.ones(n_obj) * 1.2
+    mask = np.all(loss <= ref, axis=1)
+    if not np.any(mask):
+        loss = np.clip(loss, 0, 1.0)
+        ref = np.ones(n_obj) * 1.5
+    else:
+        loss = loss[mask]
+    py = _with_python(wfg_mod.compute_hypervolume, loss, ref, False)
+    rust = wfg_mod.compute_hypervolume(loss, ref, False)
+    assert np.isclose(py, rust, rtol=1e-9, atol=1e-12)
+
+    front = loss[_with_python(mo._is_pareto_front, loss, False)]
+    if front.size:
+        py2 = _with_python(wfg_mod.compute_hypervolume, front, ref, True)
+        rust2 = wfg_mod.compute_hypervolume(front, ref, True)
+        assert np.isclose(py2, rust2, rtol=1e-9, atol=1e-12)
+
+
+def test_hypervolume_rejects_nondominating_points() -> None:
+    if not _rust_dispatch.has_compute_hypervolume():
+        pytest.skip("Rust extension not built")
+    loss = np.array([[2.0, 2.0]])
+    ref = np.array([1.0, 1.0])
+    with pytest.raises(ValueError):
+        wfg_mod.compute_hypervolume(loss, ref)
