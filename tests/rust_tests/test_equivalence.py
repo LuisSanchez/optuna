@@ -120,3 +120,47 @@ def test_hypervolume_rejects_nondominating_points() -> None:
     ref = np.array([1.0, 1.0])
     with pytest.raises(ValueError):
         wfg_mod.compute_hypervolume(loss, ref)
+
+
+from optuna.terminator import erroreval as err_mod
+
+
+def test_cv_error_std_rust_matches_python() -> None:
+    if not _rust_dispatch.has_cv_error_std():
+        pytest.skip("Rust extension not built")
+    scores = np.array([1.0, 2.0, 3.0, 4.0])
+    k = len(scores)
+    scale = 1 / k + 1 / (k - 1)
+    py = float(np.sqrt(scale * np.var(scores)))
+    rust = float(_rust_dispatch.call_rust("cv_error_std", scores))
+    assert np.isclose(py, rust)
+    assert np.isclose(err_mod._cv_error_std(scores), rust)
+
+
+def test_existing_public_api_unaffected_by_dispatch(python_backend: None) -> None:
+    """Smoke: multi-objective helpers remain callable with Python backend."""
+    loss = np.array([[1.0, 2.0], [2.0, 1.0], [3.0, 3.0]])
+    front = mo._is_pareto_front(loss, assume_unique_lexsorted=False)
+    assert front.dtype == bool
+    ranks = mo._fast_non_domination_rank(loss)
+    assert ranks.shape == (3,)
+    hv = wfg_mod.compute_hypervolume(loss[front], np.array([3.0, 3.0]), assume_pareto=True)
+    assert hv > 0
+    assert err_mod._CROSS_VALIDATION_SCORES_KEY.startswith("terminator")
+
+
+def test_empty_and_edge_cases() -> None:
+    if not _rust_dispatch.has_is_pareto_front():
+        pytest.skip("Rust extension not built")
+    empty = np.zeros((0, 2))
+    py = _with_python(mo._is_pareto_front, empty, False)
+    rust = mo._is_pareto_front(empty, False)
+    np.testing.assert_array_equal(py, rust)
+
+    py_r = _with_python(mo._calculate_nondomination_rank, empty)
+    rust_r = mo._calculate_nondomination_rank(empty)
+    np.testing.assert_array_equal(py_r, rust_r)
+
+    py_h = _with_python(wfg_mod.compute_hypervolume, empty, np.array([1.0, 1.0]), False)
+    rust_h = wfg_mod.compute_hypervolume(empty, np.array([1.0, 1.0]), False)
+    assert py_h == rust_h == 0.0

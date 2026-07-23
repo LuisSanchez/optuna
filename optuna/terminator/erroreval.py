@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
+from optuna import _rust_dispatch
 from optuna._deprecated import _DEPRECATION_WARNING_TEMPLATE
 from optuna._experimental import experimental_class
 from optuna._warnings import optuna_warn
@@ -36,6 +37,18 @@ class BaseErrorEvaluator(metaclass=abc.ABCMeta):
         study_direction: StudyDirection,
     ) -> float:
         pass
+
+
+def _cv_error_std(cv_scores: np.ndarray | list[float]) -> float:
+    """Scaled standard deviation of CV scores (population variance)."""
+    scores = np.asarray(cv_scores, dtype=float)
+    if _rust_dispatch.has_cv_error_std():
+        return float(_rust_dispatch.call_rust("cv_error_std", scores))
+    k = len(scores)
+    assert k > 1, "Should be guaranteed by `report_cross_validation_scores`."
+    scale = 1 / k + 1 / (k - 1)
+    var = scale * np.var(scores)
+    return float(np.sqrt(var))
 
 
 @experimental_class("3.2.0")
@@ -86,14 +99,7 @@ class CrossValidationErrorEvaluator(BaseErrorEvaluator):
                 "list of scores as `scores`."
             )
 
-        k = len(cv_scores)
-        assert k > 1, "Should be guaranteed by `report_cross_validation_scores`."
-        scale = 1 / k + 1 / (k - 1)
-
-        var = scale * np.var(cv_scores)
-        std = np.sqrt(var)
-
-        return float(std)
+        return _cv_error_std(cv_scores)
 
 
 def report_cross_validation_scores(trial: Trial, scores: list[float]) -> None:
