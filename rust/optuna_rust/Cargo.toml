@@ -1,0 +1,16 @@
+[package]
+name = "optuna_rust"
+version = "0.1.0"
+edition = "2021"
+description = "Optional Rust acceleration for Optuna numerical kernels"
+license = "MIT"
+publish = false
+
+[lib]
+name = "_optuna_rust"
+crate-type = ["cdylib"]
+
+[dependencies]
+ndarray = "0.16"
+numpy = "0.26"
+pyo3 = { version = "0.26", features = ["extension-module"] }
